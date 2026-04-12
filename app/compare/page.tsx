@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { supabase } from '@/lib/supabase'
 
 type Addon = {
   id: string
@@ -31,21 +33,40 @@ const defaultAddons: Addon[] = [
 ]
 
 export default function ComparePage() {
+  const router = useRouter()
+  const [userEmail, setUserEmail] = useState<string | null>(null)
   const [vendors] = useState<Vendor[]>(defaultVendors)
   const [addons] = useState<Addon[]>(defaultAddons)
   const [selected, setSelected] = useState<Set<string>>(new Set(['bar', 'champagne_tower', 'ice_cream_bar']))
   const [guests, setGuests] = useState(80)
 
+ useEffect(() => {
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    if (session?.user?.email) setUserEmail(session.user.email)
+  })
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (session?.user?.email) setUserEmail(session.user.email)
+  })
+  return () => subscription.unsubscribe()
+}, [])
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    router.push('/login')
+  }
+
   const toggleAddon = (id: string) => {
-    const next = new Set(selected)
-    next.has(id) ? next.delete(id) : next.add(id)
-    setSelected(next)
+    setSelected(prev => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
   }
 
   const calcTotal = (vendor: Vendor) => {
     let pp = vendor.basePerHead
     addons.forEach(a => {
-      if (selected.has(a.id)) pp += (a.costs[vendor.id] ?? a.costs['default'] ?? 0)
+      if (selected.has(a.id)) pp += (a.costs[vendor.id] ?? 0)
     })
     return { pp, total: pp * guests }
   }
@@ -57,7 +78,10 @@ export default function ComparePage() {
     <main className="min-h-screen bg-white">
       <nav className="border-b border-gray-100 px-6 py-4 flex items-center justify-between">
         <Link href="/" className="text-xl font-semibold tracking-tight">Clarify</Link>
-        <span className="text-sm text-gray-400">Wedding catering comparison</span>
+        <div className="flex items-center gap-4">
+          {userEmail && <span className="text-sm text-gray-400">{userEmail}</span>}
+          <button onClick={handleSignOut} className="text-sm text-gray-500 hover:text-gray-900">Sign out</button>
+        </div>
       </nav>
 
       <div className="max-w-5xl mx-auto px-6 py-10">

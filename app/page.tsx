@@ -6,8 +6,8 @@ export default function Home() {
       <nav className="border-b border-gray-100 px-6 py-4 flex items-center justify-between">
         <span className="text-xl font-semibold tracking-tight">Clarify</span>
         <div className="flex items-center gap-4">
-          <Link href="/compare" className="text-sm text-gray-600 hover:text-gray-900">Try it free</Link>
-          <Link href="/compare" className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-700">
+          <Link href="/login" className="text-sm text-gray-600 hover:text-gray-900">Try it free</Link>
+          <Link href="/login" className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-700">
             Get started
           </Link>
         </div>
@@ -23,9 +23,9 @@ export default function Home() {
         <p className="text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
           Catering quotes aren't apples to apples. One vendor includes the bar, another doesn't. Clarify normalizes every proposal so you see the true cost side by side.
         </p>
-        <Link href="/compare" className="inline-block bg-gray-900 text-white px-8 py-4 rounded-xl text-base hover:bg-gray-700 transition-colors">
-          Start comparing for free
-        </Link>
+        <Link href="/login" className="inline-block bg-gray-900 text-white px-8 py-4 rounded-xl text-base hover:bg-gray-700 transition-colors">
+        Start comparing for free
+        </Link> 
       </section>
 
       <section className="max-w-4xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-3 gap-8">
